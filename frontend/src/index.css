@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Client visual language (Sunrise wireframe): ink header, teal accent, red→teal achievement bands. */
+:root {
+  --paper: #F2F5F7; --surface: #FFFFFF; --sunk: #E8EDF1; --ink: #17233A; --muted: #4F5D70; --line: #D5DDE5;
+  --accent: #0D6B5F; --accent-ink: #FFFFFF; --amber: #B97C04; --red: #B23A2B; --blue: #2C5AA0;
+  --b1: #B23A2B; --b2: #D47B26; --b3: #C4A021; --b4: #3D8B58; --b5: #0D6B5F;
+  --focus: #2C5AA0; --header: #17233A; --header-ink: #F2F5F7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1622; --surface: #172131; --sunk: #1F2B3D; --ink: #E6ECF3; --muted: #9AA9BC; --line: #2D3B50;
+    --accent: #3FB39F; --accent-ink: #06231E; --amber: #E0A53A; --red: #E26A57; --blue: #7DA6E8;
+    --b1: #D9594A; --b2: #E0903F; --b3: #D6B440; --b4: #55B07A; --b5: #3FB39F; --focus: #7DA6E8;
+    --header: #0A101A; --header-ink: #E6ECF3;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --color-blue: var(--blue);
+  --color-b1: var(--b1);
+  --color-b2: var(--b2);
+  --color-b3: var(--b3);
+  --color-b4: var(--b4);
+  --color-b5: var(--b5);
+  --color-header: var(--header);
+  --color-header-ink: var(--header-ink);
+}
+
+html, body { background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.5; }
+body { -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.panel { @apply bg-surface border border-line rounded-xl p-4 sm:p-5; }
+.tile { @apply bg-surface border border-line rounded-xl px-4 py-3; }
+.btn, .btn-primary, .btn-warn, .btn-danger {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
+}
+.btn { @apply bg-surface border-line hover:border-muted; }
+.btn-primary { @apply bg-accent border-accent text-accent-ink hover:brightness-110; }
+.btn-warn { @apply bg-transparent border-amber text-amber; }
+.btn-danger { @apply bg-transparent border-red text-red; }
+.btn-sm { @apply px-2.5 py-1 text-[13px]; }
+.field { @apply w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-blue; }
+.label { @apply block text-xs font-semibold text-muted mb-1; }
+
+table.data { @apply w-full border-collapse text-[13.5px]; }
+table.data th { @apply bg-sunk text-left text-[11.5px] font-bold text-muted whitespace-nowrap px-2.5 py-2 border-b border-line; }
+table.data td { @apply px-2.5 py-2 border-b border-line align-top; }
+table.data td.n, table.data th.n { @apply text-right whitespace-nowrap; font-variant-numeric: tabular-nums; }
+table.data tr.goalrow td { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); @apply font-bold; }
+table.data tr.tot td { @apply font-extrabold border-t-2 border-t-ink; }
+
+table.data tbody tr:not(.goalrow):not(.tot):hover td { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+tr.clickable { cursor: pointer; }
+
+.skel { @apply rounded-md bg-sunk; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.toast-in { animation: toastIn .18s ease-out; }
+.pop-in { animation: popIn .2s ease-out; }
+@keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
