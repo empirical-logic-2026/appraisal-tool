@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from .auth import check_login, create_token, current_user, require_hr, require_talent
@@ -626,9 +626,18 @@ def reset(body: ResetIn, user: User = Depends(require_hr), db: Session = Depends
     if not DEMO_MODE:
         raise HTTPException(403, "Reset is only available in demo mode")
     if body.mode == "sample":
+        code = user.code
         db.close()
         reload_sample()
-        return {"message": "Sample data reloaded."}
+        # Row IDs can change on reload (MySQL keeps counting), which ends every session.
+        # Hand the person who pressed the button a fresh session for their reloaded account.
+        s = SessionLocal()
+        try:
+            me = s.scalar(select(User).where(User.code == code, User.kind == "EMPLOYEE"))
+            token = create_token(me) if me is not None and me.is_active else None
+        finally:
+            s.close()
+        return {"message": "Sample data reloaded. Everyone else will need to sign in again.", "token": token}
     cycle = active_cycle(db, user.org_id)
     sheet_ids = [s.id for s in db.scalars(select(Sheet).where(Sheet.cycle_id == cycle.id)).all()]
     for sh in db.scalars(select(Sheet).where(Sheet.id.in_(sheet_ids))).all():
@@ -648,6 +657,8 @@ def reload_sample(path: str = WORKBOOK):
     If the import fails, everything rolls back and the old data stays."""
     s = SessionLocal()
     try:
+        # users.manager_id points at users; MySQL checks that row by row, so break the links first
+        s.execute(update(User).values(manager_id=None))
         for table in reversed(Base.metadata.sorted_tables):
             s.execute(table.delete())
         import_workbook(s, path, org_name="Sunrise Hospitals", org_code="SUNRISE", email_domain="sunrise.demo",

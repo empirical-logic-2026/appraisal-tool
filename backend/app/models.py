@@ -8,7 +8,7 @@ Weights and shares are stored as percentages (30 = 30%).
 """
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Date, DateTime, Double, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -57,7 +57,7 @@ class Level(Base):
     code: Mapped[str] = mapped_column(String(10))
     name: Mapped[str] = mapped_column(String(80))
     rank: Mapped[int] = mapped_column(Integer)
-    target_bonus: Mapped[float] = mapped_column(Float)  # fraction of CTC, e.g. 0.12
+    target_bonus: Mapped[float] = mapped_column(Double)  # fraction of CTC, e.g. 0.12
 
 
 class User(Base):
@@ -77,7 +77,7 @@ class User(Base):
     department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"))
     entity_id: Mapped[int | None] = mapped_column(ForeignKey("entities.id"))
     manager_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
-    ctc: Mapped[float] = mapped_column(Float, default=0)  # ₹ lakh per year
+    ctc: Mapped[float] = mapped_column(Double, default=0)  # ₹ lakh per year
     is_hr: Mapped[bool] = mapped_column(Boolean, default=False)
     can_view_talent: Mapped[bool] = mapped_column(Boolean, default=False)  # CEO, CHRO
     # account lifecycle
@@ -116,8 +116,8 @@ class AopKpi(Base):
     pillar: Mapped[str] = mapped_column(String(60))
     metric_type: Mapped[str] = mapped_column(String(40))  # Cumulative / As-on-date / Period average / Period ratio
     direction: Mapped[str] = mapped_column(String(10))  # Higher / Lower
-    h1_target: Mapped[float] = mapped_column(Float)
-    fy_target: Mapped[float] = mapped_column(Float)
+    h1_target: Mapped[float] = mapped_column(Double)
+    fy_target: Mapped[float] = mapped_column(Double)
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
 
     owner: Mapped[User | None] = relationship()
@@ -139,7 +139,7 @@ class GridBox(Base):
     perf: Mapped[int] = mapped_column(Integer)
     pot: Mapped[int] = mapped_column(Integer)
     name: Mapped[str] = mapped_column(String(60))
-    increment: Mapped[float] = mapped_column(Float)  # fraction, e.g. 0.12
+    increment: Mapped[float] = mapped_column(Double)  # fraction, e.g. 0.12
 
 
 class Sheet(Base):
@@ -172,7 +172,7 @@ class Goal(Base):
     sheet_id: Mapped[int] = mapped_column(ForeignKey("sheets.id"), index=True)
     order: Mapped[int] = mapped_column(Integer, default=0)
     title: Mapped[str] = mapped_column(String(200), default="")
-    weight: Mapped[float] = mapped_column(Float, default=0)  # % of the sheet
+    weight: Mapped[float] = mapped_column(Double, default=0)  # % of the sheet
     kras: Mapped[list["Kra"]] = relationship(order_by="Kra.order", cascade="all, delete-orphan")
 
 
@@ -183,12 +183,12 @@ class Kra(Base):
     goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id"), index=True)
     order: Mapped[int] = mapped_column(Integer, default=0)
     text: Mapped[str] = mapped_column(String(200), default="")
-    share: Mapped[float] = mapped_column(Float, default=100)  # % of the goal
+    share: Mapped[float] = mapped_column(Double, default=100)  # % of the goal
     kpi_id: Mapped[int | None] = mapped_column(ForeignKey("aop_kpis.id"))
-    h1_target: Mapped[float | None] = mapped_column(Float)
-    fy_target: Mapped[float | None] = mapped_column(Float)
-    h1_actual: Mapped[float | None] = mapped_column(Float)
-    fy_actual: Mapped[float | None] = mapped_column(Float)
+    h1_target: Mapped[float | None] = mapped_column(Double)
+    fy_target: Mapped[float | None] = mapped_column(Double)
+    h1_actual: Mapped[float | None] = mapped_column(Double)
+    fy_actual: Mapped[float | None] = mapped_column(Double)
 
     kpi: Mapped[AopKpi | None] = relationship()
 
@@ -203,7 +203,7 @@ class PotentialAnswer(Base):
     answer: Mapped[str] = mapped_column(Text, default="")
     self_rating: Mapped[int | None] = mapped_column(Integer)
     mgr_rating: Mapped[int | None] = mapped_column(Integer)
-    weight: Mapped[float] = mapped_column(Float, default=20)
+    weight: Mapped[float] = mapped_column(Double, default=20)
 
     question: Mapped[Question | None] = relationship()
     evidence: Mapped[list["Evidence"]] = relationship(cascade="all, delete-orphan")

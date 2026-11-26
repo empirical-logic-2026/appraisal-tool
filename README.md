@@ -67,6 +67,24 @@ Open http://localhost:8765. Sign in with any user from the list; the password is
 
 For frontend work with hot reload: start the backend on 8765, then run `npm run dev` in `frontend/` and open http://localhost:5173.
 
+## Database: SQLite (default) or MySQL
+
+With no settings, the app uses the SQLite file `backend/appraisal.db`. To use MySQL (8.0+):
+
+1. In MySQL Workbench, as root:
+   ```sql
+   CREATE DATABASE sunrise_pms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'pms_app'@'localhost' IDENTIFIED BY '<strong password>';
+   GRANT ALL PRIVILEGES ON sunrise_pms.* TO 'pms_app'@'localhost';
+   FLUSH PRIVILEGES;
+   ```
+   Use letters, digits and `_ ! * -` in the password. Characters such as `@ : / # %` must be URL-encoded in the next step (`@` → `%40`).
+2. Copy `backend/.env.example` to `backend/.env` (git ignores it) and set
+   `DATABASE_URL=mysql+pymysql://pms_app:<password>@localhost:3306/sunrise_pms?charset=utf8mb4`
+3. `.\.venv\Scripts\python seed.py` creates the tables and loads the sample. Then start the server.
+
+Number columns are `DOUBLE`, not `FLOAT`, so money and achievement values keep full precision. Scores computed from MySQL are verified identical to the Excel model.
+
 ## Tests
 
 ```powershell

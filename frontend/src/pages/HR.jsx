@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Download } from 'lucide-react'
-import { api, download } from '../api'
+import { api, download, setToken } from '../api'
 import { useApp } from '../components/Layout'
 import { Loading, Modal, Pill, failure, fmtDate, useResult, useToast } from '../components/ui'
 import { firstName } from '../scoring'
@@ -21,6 +21,7 @@ export default function HR() {
     setBusy(true)
     try {
       const r = await fn()
+      if (r?.token) setToken(r.token)  // a sample reload renews your own session
       setConfirm(null)
       result({ ok: true, title: done.title || 'Done', message: r.message, next: done.next })
       await Promise.all([load(), refreshMeta(), refreshCounts()])
