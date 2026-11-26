@@ -87,6 +87,18 @@ Below is the full walkthrough. Each step says who to sign in as, what to click, 
 1. **HR console**, then **Send reminder to N** on any open stage. Everyone not yet approved gets a reminder.
 2. **Rules & setup:** change an increment % (for example Emerging Leader 12 → 14), then **Save rules**. Go back to the Talent page as CEO and Rohan's increment has changed. **Change history** shows who changed what.
 
+## Step 10b: A new employee joins (no shared passwords)
+**Sign in as: CHRO + HR (Priya Nair)**, then the **People** tab.
+1. Click **Add employee**: name *Asha Thomas*, ID *E024*, email *asha.thomas@sunrise.demo*, designation *Staff Nurse*, department *Nursing Services*, level *L1*, reporting manager *E017 Lata Fernandes*, CTC *4.2*. Click **Add and create invite**.
+2. A dialog shows a **one-time invite link** (valid 72 hours). Click **Copy**. In real use HR sends it by email or WhatsApp; once email is connected it's sent automatically. The People list shows Asha as **Invited**.
+3. Sign out and paste the link into the browser. Asha sees *"Welcome, Asha Thomas"*. Try a weak password such as *asha12345*: the rules turn red and the button stays disabled. Use **Wardround2026** and click **Activate my account**.
+4. She's signed in straight away and the welcome pop-up appears. Her dashboard says *"Goal setting is open. Time to start."* (in the sample data all stages are already open) and shows she reports to Lata Fernandes. Lata got a *"Asha Thomas joined your team"* message.
+5. Open the same link again: *"This link can't be used"*.
+6. Other things to show:
+   - The **key icon** in the header changes the password and signs out other devices.
+   - **Forgot password?** on the sign-in page sends HR a request.
+   - On **People**, HR can create a **Reset link**, **Edit** someone's manager, or **Deactivate** a leaver, which signs them out immediately.
+
 ## Step 11: Show the full hospital
 In a blank cycle only Rohan has data, so the Organisation and Talent views look empty. To finish the demo, go to **HR console**, click **Reload sample data**, then **Continue**. All 23 employees from the client's Excel reappear, and the grid, heatmap and totals now match their spreadsheet (₹202.07 L increment, ₹403.45 L bonus).
 - **Board** (sign in as Board): the CEO's annual review is waiting. Open it and approve.

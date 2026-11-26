@@ -14,6 +14,22 @@ HR opens each stage, which messages every employee in the in-app inbox. The CEO 
 
 **Rules & setup** (HR can view; only the CHRO can edit): achievement cap, bonus threshold, target bonus % by level, name and increment % for all 25 grid boxes, and the question bank. Every view recalculates immediately and every change is written to the audit log. In demo mode the CHRO can also load a whole hospital from a workbook in the client's Excel layout. The file is test-loaded first and only replaces the live data if it loads cleanly.
 
+## Accounts and sign-in
+
+There is no open self-registration. HR adds people on the **People** page, and each person sets their own password.
+
+| Situation | What happens |
+|---|---|
+| **New joiner** | HR adds them (ID, email, department, level, designation, reporting manager; the CHRO sets CTC). The app creates a one-time **invite link** (72 h) for HR to send. The joiner opens it and sets a password, and immediately joins the current cycle; their manager is notified. |
+| **Forgot password** | “Forgot password?” on the sign-in page notifies HR (without revealing whether the account exists). HR confirms it’s them and sends a one-time **reset link** (2 h). |
+| **Change password** | Key icon in the header. All other sessions are signed out. |
+| **Mover** | HR edits manager, department, level or designation. Pending approvals move to the new manager. Reporting loops are blocked. |
+| **Leaver** | HR deactivates the account: sessions end at once, sign-in is refused, history is kept. Someone who still manages people can’t be deactivated until their team is moved. |
+
+Password rules: at least 10 characters, letters and numbers, not the person’s name, ID or email, and not a common password. Five wrong attempts lock the account for 15 minutes; a reset link also unlocks it. Only hashes of passwords and links are stored.
+
+**Demo vs production:** with `DEMO_MODE=1` the sample accounts share the password `demo` so the presentation works. With `DEMO_MODE=0` imported employees have **no password** until HR sends their invite, and the demo sign-in picker and reset buttons are hidden. Until email (SMTP) is connected, HR copies the links and sends them; SSO can replace passwords later.
+
 ## Scoring (matches the Excel model exactly)
 
 - KPI achievement = actual ÷ target, or target ÷ actual when lower is better. Floored at 0, capped at 150%.
@@ -57,6 +73,7 @@ For frontend work with hot reload: start the backend on 8765, then run `npm run 
 cd backend
 .\.venv\Scripts\python tests\test_scoring_golden.py   # engine vs the Excel model, 23 employees × 9 measures
 .\.venv\Scripts\python tests\test_api_workflow.py     # full cycle, validation, permissions, exports
+.\.venv\Scripts\python tests\test_accounts.py         # joiners, invites, passwords, lockout, leavers
 ```
 
 ## Deploy (single server)

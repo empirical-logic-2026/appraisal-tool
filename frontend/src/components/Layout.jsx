@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { LogOut, Mail } from 'lucide-react'
+import { KeyRound, LogOut, Mail } from 'lucide-react'
 import { api } from '../api'
 import { needsAction, roleLabel, tabsFor, useAuth } from '../auth'
 import { PHASES } from '../scoring'
+import ChangePassword from './ChangePassword'
 import { Pill, fmtDate } from './ui'
 
 const AppCtx = createContext(null)
@@ -30,6 +31,7 @@ export default function Layout({ children }) {
   const loc = useLocation()
   const [meta, setMeta] = useState(null)
   const [counts, setCounts] = useState({ unread: 0, approvals: 0 })
+  const [pwOpen, setPwOpen] = useState(false)
 
   const refreshMeta = useCallback(() => api('/meta').then(setMeta), [])
   // counts + the user's own stage statuses (for the action dots) refresh together
@@ -65,12 +67,17 @@ export default function Layout({ children }) {
             </div>
           </div>
         </div>
+        <button className="cursor-pointer rounded-lg p-1.5 opacity-85 hover:bg-white/10 hover:opacity-100" onClick={() => setPwOpen(true)}
+          aria-label="Change password" title="Change password">
+          <KeyRound size={17} />
+        </button>
         <button className="flex cursor-pointer items-center gap-1.5 rounded-md border border-current px-2.5 py-1 text-[13px] opacity-85 hover:opacity-100"
           onClick={() => { logout(); nav('/login') }}>
           <LogOut size={14} /><span className="max-sm:hidden">Sign out</span>
         </button>
       </header>
 
+      <ChangePassword open={pwOpen} onClose={() => setPwOpen(false)} user={user} />
       <nav className="sticky top-[52px] z-10 flex gap-0.5 overflow-x-auto border-b border-line bg-surface px-3 pt-1 max-md:static" aria-label="Sections">
         {tabs.map(({ to, label, icon: Icon, phase }) => {
           const dot = phase && needsAction(user, phases, phase)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { homePath, useAuth } from '../auth'
 import { Brand } from '../components/Layout'
@@ -61,8 +61,12 @@ export default function Login() {
           )}
           <label className="label mt-3" htmlFor="pw">Password</label>
           <input id="pw" type="password" className="field" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
-          {error && <div className="mt-3 rounded-md border border-red px-3 py-2 text-sm text-red">{error}</div>}
+          {error && <div role="alert" className="mt-3 rounded-md border border-red px-3 py-2 text-sm text-red">{error}</div>}
           <button className="btn-primary mt-4 w-full" disabled={busy}>Sign in</button>
+          <div className="mt-3 flex justify-between text-[13px]">
+            <Link to="/forgot" className="text-blue hover:underline">Forgot password?</Link>
+            <span className="text-muted">New here? Use the invite link from HR.</span>
+          </div>
           {demo?.enabled && demo.quick.length > 0 && (
             <>
               <p className="mt-6 text-[13px] text-muted">Quick sign-in for the demo</p>

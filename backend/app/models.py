@@ -80,6 +80,14 @@ class User(Base):
     ctc: Mapped[float] = mapped_column(Float, default=0)  # ₹ lakh per year
     is_hr: Mapped[bool] = mapped_column(Boolean, default=False)
     can_view_talent: Mapped[bool] = mapped_column(Boolean, default=False)  # CEO, CHRO
+    # account lifecycle
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    token_version: Mapped[int] = mapped_column(Integer, default=0)  # bump to end every session
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime)
+    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime)
+    deactivated_at: Mapped[datetime | None] = mapped_column(DateTime)
 
     level: Mapped[Level | None] = relationship()
     department: Mapped[Department | None] = relationship()
@@ -237,6 +245,18 @@ class Message(Base):
     body: Mapped[str] = mapped_column(Text)
     link: Mapped[str] = mapped_column(String(200), default="")
     read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AccountToken(Base):
+    """One-time link for setting a password (invite) or resetting it. Only a SHA-256 of the token is stored."""
+    __tablename__ = "account_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(10))  # invite / reset
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

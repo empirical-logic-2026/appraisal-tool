@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { BarChart3, ClipboardCheck, Grid3x3, Inbox, LayoutDashboard, Settings2, ShieldCheck, Target, TrendingUp, Users } from 'lucide-react'
+import { BarChart3, ClipboardCheck, Contact, Grid3x3, Inbox, LayoutDashboard, Settings2, ShieldCheck, Target, TrendingUp, Users } from 'lucide-react'
 import { api, getToken, setToken } from './api'
 
 const AuthContext = createContext(null)
@@ -48,7 +48,7 @@ export function tabsFor(u) {
   ]
   if (u.has_team) t.push({ to: '/team', label: 'My team', icon: Users })
   if (u.can_view_talent) t.push({ to: '/org', label: 'Organisation', icon: BarChart3 }, { to: '/talent', label: 'Talent grid & rewards', icon: Grid3x3 })
-  if (u.is_hr) t.push({ to: '/hr', label: 'HR console', icon: ShieldCheck }, { to: '/setup', label: 'Rules & setup', icon: Settings2 })
+  if (u.is_hr) t.push({ to: '/hr', label: 'HR console', icon: ShieldCheck }, { to: '/people', label: 'People', icon: Contact }, { to: '/setup', label: 'Rules & setup', icon: Settings2 })
   t.push({ to: '/inbox', label: 'Inbox', icon: Inbox })
   return t
 }

@@ -18,11 +18,14 @@ def seed(quiet: bool = False):
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     db = SessionLocal()
-    org = import_workbook(db, WORKBOOK, org_name="Sunrise Hospitals", org_code="SUNRISE", email_domain="sunrise.demo")
+    demo = os.getenv("DEMO_MODE", "1") == "1"
+    org = import_workbook(db, WORKBOOK, org_name="Sunrise Hospitals", org_code="SUNRISE", email_domain="sunrise.demo",
+                          password="demo" if demo else None)
     db.commit()
     if not quiet:
         n = db.query(User).filter(User.org_id == org.id, User.kind == "EMPLOYEE").count()
-        print(f"Loaded {org.name}: {n} employees from {Path(WORKBOOK).name}. Password for every account: demo")
+        print(f"Loaded {org.name}: {n} employees from {Path(WORKBOOK).name}. "
+              + ("Demo mode: every sample account uses the password demo" if demo else "Production mode: no passwords set; HR must send invites"))
     db.close()
 
 

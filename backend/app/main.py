@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
-from .auth import create_token, current_user, require_hr, require_talent, verify_password
+from .auth import check_login, create_token, current_user, require_hr, require_talent
 from .db import Base, SessionLocal, engine, get_db
 from .importer import import_workbook, phase_open_mail
 from .models import (
@@ -22,6 +22,7 @@ from .models import (
     Question, Sheet, St, User,
 )
 from .scoring import answers_for, final_score, kra_achievement, potential_rating, rating_for, round_half_up, talent
+from .accounts import router as accounts_router
 from .services import (
     PHASE_NAME, PILLARS, active_cycle, all_sheets, audit, avg, distribution, employees, get_sheet, kpi_dict,
     notify, reports_map, require_view, scores_by_employee, sheet_detail, subtree, touch, user_brief, validate_goals,
@@ -38,7 +39,8 @@ ALLOWED_EXT = {".pdf", ".png", ".jpg", ".jpeg", ".doc", ".docx", ".xls", ".xlsx"
 MAX_UPLOAD = 10 * 1024 * 1024
 PHASE_ORDER = ["goal", "h1", "annual"]
 
-app = FastAPI(title="Hospital Performance Management API", version="0.2.0")
+app = FastAPI(title="Hospital Performance Management API", version="0.3.0")
+app.include_router(accounts_router)
 
 
 def org_of(db: Session, user: User) -> Organization:
@@ -90,8 +92,7 @@ class LoginIn(BaseModel):
 def login(body: LoginIn, db: Session = Depends(get_db)):
     key = body.login.strip()
     user = db.scalar(select(User).where(or_(func.lower(User.email) == key.lower(), func.upper(User.code) == key.upper())))
-    if user is None or not verify_password(body.password, user.password_hash):
-        raise HTTPException(401, "Incorrect user or password")
+    user = check_login(db, user, body.password)
     return {"token": create_token(user), "user": me_payload(db, user)}
 
 
@@ -124,7 +125,7 @@ def demo_users(db: Session = Depends(get_db)):
     org = db.scalar(select(Organization).order_by(Organization.id))
     if org is None:
         return {"enabled": True, "groups": [], "quick": []}
-    people = employees(db, org.id)
+    people = [u for u in employees(db, org.id) if u.is_active]
     groups = {}
     for u in people:
         groups.setdefault(u.department.name, []).append({"code": u.code, "name": u.name, "designation": u.designation})
@@ -588,7 +589,7 @@ def open_phase(phase: str, user: User = Depends(require_hr), db: Session = Depen
     today = date.today()
     phases[phase] = {"on": True, "date": str(today), "due": str(today + timedelta(days=14))}
     cycle.phases = phases
-    people = employees(db, user.org_id)
+    people = [u for u in employees(db, user.org_id) if u.is_active]
     for e in people:
         subj, body = phase_open_mail(phase, e, e.manager.name if e.manager else "your manager", today)
         db.add(Message(org_id=user.org_id, to_id=e.id, sender="HR Team", subject=subj, body=body,
@@ -602,7 +603,7 @@ def open_phase(phase: str, user: User = Depends(require_hr), db: Session = Depen
 def remind(phase: str, user: User = Depends(require_hr), db: Session = Depends(get_db)):
     check_phase(phase)
     cycle = active_cycle(db, user.org_id)
-    pending = [s for s in all_sheets(db, user.org_id, cycle.id) if s.status(phase) != St.APPROVED]
+    pending = [s for s in all_sheets(db, user.org_id, cycle.id) if s.status(phase) != St.APPROVED and s.employee.is_active]
     for s in pending:
         e = s.employee
         first = e.name.replace("Dr. ", "").split(" ")[0]
@@ -649,7 +650,8 @@ def reload_sample(path: str = WORKBOOK):
     try:
         for table in reversed(Base.metadata.sorted_tables):
             s.execute(table.delete())
-        import_workbook(s, path, org_name="Sunrise Hospitals", org_code="SUNRISE", email_domain="sunrise.demo")
+        import_workbook(s, path, org_name="Sunrise Hospitals", org_code="SUNRISE", email_domain="sunrise.demo",
+                        password="demo" if DEMO_MODE else None)
         s.commit()
     except Exception:
         s.rollback()

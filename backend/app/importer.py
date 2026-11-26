@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 import openpyxl
 from sqlalchemy.orm import Session
 
-from .auth import hash_password
+from .auth import NO_PASSWORD, hash_password
 from .models import (
     AopKpi, Cycle, Department, Entity, Evidence, Goal, GridBox, History, Kra, Level, Message, Organization,
     PotentialAnswer, Question, Sheet, St, User,
@@ -66,9 +66,10 @@ def phase_open_mail(phase: str, emp: User, mgr_name: str, opened: date) -> tuple
 
 
 def import_workbook(db: Session, path: str, org_name: str, org_code: str, email_domain: str,
-                    password: str = "demo") -> Organization:
+                    password: str | None = "demo") -> Organization:
     wb = openpyxl.load_workbook(path, data_only=False)
-    pw = hash_password(password)
+    # demo mode: one shared demo password; production: nobody can sign in until HR sends an invite
+    pw = hash_password(password) if password else NO_PASSWORD
 
     # rules -----------------------------------------------------------------
     rules = dict(DEFAULT_RULES)
