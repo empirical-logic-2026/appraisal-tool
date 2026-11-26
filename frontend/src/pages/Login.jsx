@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import {
-  AlertCircle, ArrowRight, ClipboardCheck, Eye, EyeOff, Grid3x3, Loader2, Lock, ShieldCheck, Target, User,
-} from 'lucide-react'
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, User } from 'lucide-react'
 import { api } from '../api'
 import { homePath, useAuth } from '../auth'
 import { Brand } from '../components/Layout'
-
-const STEPS = [
-  { icon: Target, title: 'Set goals', body: 'Up to 6 goals, each tied to an AOP KPI' },
-  { icon: ClipboardCheck, title: 'Review results', body: 'Half-year and annual actuals, scored automatically' },
-  { icon: Grid3x3, title: 'Grow talent', body: 'Performance × potential drives increment and bonus' },
-]
 
 // what each demo persona can show, keyed by the quick-sign-in label from the server
 const ROLE_NOTE = {
@@ -23,34 +15,7 @@ const ROLE_NOTE = {
   Board: 'Approves the CEO',
 }
 
-const BANDS = ['var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)', 'var(--b5)']
 const initials = n => (n || '').replace(/^Dr\.\s*/, '').split(' ').map(w => w[0]).join('').slice(0, 2)
-
-/** Decorative preview of the app's signature "where you stand" strip. */
-function StripPreview() {
-  const widths = [33.3, 16.7, 16.7, 16.7, 16.6]
-  return (
-    <div className="rounded-xl bg-white/[0.06] p-4 ring-1 ring-white/10" aria-hidden>
-      <div className="mb-1 text-[11px] font-bold uppercase tracking-wider opacity-70">Where you stand</div>
-      <div className="relative h-14">
-        {[{ x: 64, l: 'Dept 96%', alt: true }, { x: 74.7, l: 'You 112%' }].map(m => (
-          <div key={m.l} className="absolute bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${m.x}%`, height: m.alt ? 48 : 26 }}>
-            <span className={`whitespace-nowrap rounded px-1.5 text-[11px] font-bold ${m.alt ? 'bg-header text-header-ink ring-1 ring-current' : 'bg-white text-[#17233A]'}`}>{m.l}</span>
-            <span className="w-px flex-1 bg-current opacity-70" />
-          </div>
-        ))}
-      </div>
-      <div className="flex h-2.5 overflow-hidden rounded-full">
-        {BANDS.map((c, i) => <span key={c} style={{ width: `${widths[i]}%`, background: c }} />)}
-      </div>
-      <div className="relative mt-1 h-4 text-[10.5px] opacity-60">
-        <span className="absolute left-0">0%</span>
-        <span className="absolute -translate-x-1/2" style={{ left: '66.67%' }}>100%</span>
-        <span className="absolute right-0">150%</span>
-      </div>
-    </div>
-  )
-}
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -87,40 +52,13 @@ export default function Login() {
   const capsCheck = e => setCaps(e.getModifierState?.('CapsLock') ?? false)
 
   return (
-    <div className="grid min-h-screen bg-paper md:grid-cols-[1.05fr_1fr]">
-      {/* ---------------------------------------------------- brand panel (wireframe left side) */}
-      <aside className="relative flex flex-col overflow-hidden bg-header px-6 py-7 text-header-ink md:px-12 md:py-10">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent opacity-20 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-blue opacity-15 blur-3xl" />
-        <Brand big />
-        <div className="relative my-auto py-6 md:py-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold ring-1 ring-white/15">
-            <span className="h-1.5 w-1.5 rounded-full bg-b4" /> Appraisal cycle FY 2025-26
-          </span>
-          <h1 className="mt-4 max-w-[17ch] text-[1.75rem] font-extrabold leading-[1.15] tracking-tight md:text-[2.6rem]">
-            Goals, reviews and talent decisions in one place
-          </h1>
-          <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed opacity-85">
-            Bonus follows what you delivered against the AOP. Increment follows where you can go next. Both start with the goals you set here.
-          </p>
-          <ol className="mt-8 hidden gap-3 md:grid md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title, body }, i) => (
-              <li key={title} className="rounded-xl bg-white/[0.06] p-3.5 ring-1 ring-white/10">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-accent-ink"><Icon size={15} /></span>
-                  <span className="text-[11px] font-bold opacity-60">STEP {i + 1}</span>
-                </div>
-                <div className="mt-2 text-[14px] font-bold">{title}</div>
-                <div className="mt-0.5 text-[12.5px] leading-snug opacity-75">{body}</div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-4 hidden max-w-md md:block"><StripPreview /></div>
-        </div>
-        <p className="relative hidden items-center gap-2 text-[12.5px] opacity-70 md:flex">
-          <ShieldCheck size={15} /> Your data stays inside the hospital. Passwords are never stored in readable form.
-        </p>
-      </aside>
+    <div className="grid min-h-screen bg-paper md:grid-cols-[1.1fr_1fr]">
+      <div className="flex flex-col justify-center bg-header px-6 py-10 text-header-ink md:px-10">
+        <div className="mb-8"><Brand big /></div>
+        <h1 className="max-w-[16ch] text-3xl font-extrabold leading-tight md:text-[2.4rem]">Goals, reviews and talent decisions in one place</h1>
+        <p className="mt-3 max-w-[46ch] opacity-85">Bonus follows what you delivered against the AOP. Increment follows where you can go next. Both start with the goals you set here.</p>
+        <p className="mt-8 text-[13px] opacity-70">Cycle FY 2025-26. Every employee has a login.{demo?.enabled && <> Demo password for all users: <strong>{demo.password}</strong></>}</p>
+      </div>
 
       {/* ---------------------------------------------------- sign-in card (wireframe right side) */}
       <main className="flex items-center justify-center px-5 py-8 md:px-10">
