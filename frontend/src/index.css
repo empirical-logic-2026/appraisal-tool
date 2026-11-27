@@ -17,6 +17,15 @@
     color-scheme: dark;
   }
 }
+/* Explicit choice from the theme menu (stored per device); "System" removes the attribute. Same values as above. */
+:root[data-theme="dark"] {
+  --paper: #0F1622; --surface: #172131; --sunk: #1F2B3D; --ink: #E6ECF3; --muted: #9AA9BC; --line: #2D3B50;
+  --accent: #3FB39F; --accent-ink: #06231E; --amber: #E0A53A; --red: #E26A57; --blue: #7DA6E8;
+  --b1: #D9594A; --b2: #E0903F; --b3: #D6B440; --b4: #55B07A; --b5: #3FB39F; --focus: #7DA6E8;
+  --header: #0A101A; --header-ink: #E6ECF3;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 @theme inline {
   --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;

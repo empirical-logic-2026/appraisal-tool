@@ -5,6 +5,7 @@ import { api } from '../api'
 import { needsAction, roleLabel, tabsFor, useAuth } from '../auth'
 import { PHASES } from '../scoring'
 import ChangePassword from './ChangePassword'
+import ThemeMenu from './ThemeMenu'
 import { Pill, fmtDate } from './ui'
 
 const AppCtx = createContext(null)
@@ -67,6 +68,7 @@ export default function Layout({ children }) {
             </div>
           </div>
         </div>
+        <ThemeMenu variant="header" />
         <button className="cursor-pointer rounded-lg p-1.5 opacity-85 hover:bg-white/10 hover:opacity-100" onClick={() => setPwOpen(true)}
           aria-label="Change password" title="Change password">
           <KeyRound size={17} />

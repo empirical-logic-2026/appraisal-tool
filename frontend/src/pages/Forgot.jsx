@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, MailQuestion } from 'lucide-react'
 import { api } from '../api'
 import { Brand } from '../components/Layout'
+import ThemeMenu from '../components/ThemeMenu'
 
 export default function Forgot() {
   const [login, setLogin] = useState('')
@@ -16,7 +17,8 @@ export default function Forgot() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center bg-paper px-4 py-10">
+      <div className="absolute right-4 top-4"><ThemeMenu /></div>
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center"><Brand big /></div>
         <div className="panel !p-6">

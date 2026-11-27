@@ -4,6 +4,7 @@ import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, User } from 'lucid
 import { api } from '../api'
 import { homePath, useAuth } from '../auth'
 import { Brand } from '../components/Layout'
+import ThemeMenu from '../components/ThemeMenu'
 
 // what each demo persona can show, keyed by the quick-sign-in label from the server
 const ROLE_NOTE = {
@@ -61,7 +62,8 @@ export default function Login() {
       </div>
 
       {/* ---------------------------------------------------- sign-in card (wireframe right side) */}
-      <main className="flex items-center justify-center px-5 py-8 md:px-10">
+      <main className="relative flex items-center justify-center px-5 py-8 md:px-10">
+        <div className="absolute right-4 top-4"><ThemeMenu /></div>
         <div className="w-full max-w-[400px]">
           <div className="rounded-2xl border border-line bg-surface p-6 shadow-[0_10px_40px_-12px_rgba(23,35,58,0.18)] sm:p-7">
             <h2 className="text-[1.45rem] font-extrabold tracking-tight">Welcome back</h2>

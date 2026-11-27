@@ -4,6 +4,7 @@ import { KeyRound, ShieldAlert } from 'lucide-react'
 import { api, setToken } from '../api'
 import { useAuth } from '../auth'
 import { Brand } from '../components/Layout'
+import ThemeMenu from '../components/ThemeMenu'
 import { PasswordInput, RuleList, passwordRules } from '../components/PasswordField'
 import { failure, useResult } from '../components/ui'
 
@@ -44,7 +45,8 @@ export default function Activate() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center bg-paper px-4 py-10">
+      <div className="absolute right-4 top-4"><ThemeMenu /></div>
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center"><Brand big /></div>
         <div className="panel !p-6">

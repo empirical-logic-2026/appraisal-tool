@@ -43,7 +43,7 @@ The logic is in `backend/app/scoring.py` (mirrored in `frontend/src/scoring.js` 
 ## Stack
 
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy (SQLite for the demo; set `DATABASE_URL` for PostgreSQL), JWT auth, openpyxl.
-- **Frontend:** React 18, Vite, Tailwind CSS 4. Uses the client's visual language and supports dark mode.
+- **Frontend:** React 18, Vite, Tailwind CSS 4. Uses the client’s visual language, with a System / Light / Dark theme menu (saved per device).
 - **Data import:** `backend/app/importer.py` reads the client's workbook layout (employee master, levels, AOP library, goal sheet, potential, grid and rules).
 - **Multi-organisation:** every record carries `org_id`.
 
