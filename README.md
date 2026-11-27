@@ -65,7 +65,28 @@ cd ..
 
 Open http://localhost:8765. Sign in with any user from the list; the password is `demo`. The quick buttons cover the CEO, the CHRO (who is also HR), a manager, an executive and the Board. Set `DEMO_MODE=0` to hide the picker and the demo reset buttons.
 
-For frontend work with hot reload: start the backend on 8765, then run `npm run dev` in `frontend/` and open http://localhost:5173.
+### Run for development (frontend + backend together)
+
+From the project root in PowerShell:
+
+```powershell
+.\dev.ps1          # backend on :8765 (auto-reload) + frontend on :5173 (hot reload); opens http://localhost:5173
+.\dev.ps1 -Seed    # same, after resetting the database to the client's sample data
+.\dev.ps1 -Stop    # stop this project's servers, including leftover background workers
+```
+
+Each server opens in its own window. Close a window or press Ctrl+C in it to stop that server. If PowerShell blocks the script, run it once as `powershell -ExecutionPolicy Bypass -File .\dev.ps1`.
+
+To start them by hand in two terminals:
+
+```powershell
+# terminal 1: backend
+cd backend; .\.venv\Scripts\python -m uvicorn app.main:app --port 8765 --reload --reload-dir app
+# terminal 2: frontend
+cd frontend; npm run dev
+```
+
+Use **http://localhost:5173** while developing; it forwards `/api` calls to the backend. `start-demo.ps1` instead serves the *built* app from the backend alone on http://localhost:8765 (run `npm run build` first).
 
 ## Database: SQLite (default) or MySQL
 
